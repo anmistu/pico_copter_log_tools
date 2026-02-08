@@ -8,6 +8,15 @@ import matplotlib.pyplot as plt
 DEFAULT_CSV = "converted_output.csv"
 DEFAULT_OUT = "tof_duty_plot.png"
 
+# -----------------------------
+# Plot style (readability)
+# -----------------------------
+LEGEND_FONTSIZE = 20
+TICK_FONTSIZE   = 30
+LABEL_FONTSIZE  = 35
+TITLE_FONTSIZE  = 35
+
+
 def find_column(df, candidates):
     for name in df.columns:
         low = name.lower()
@@ -19,6 +28,7 @@ def find_column(df, candidates):
         if any(c.lower() in low for c in candidates):
             return name
     return None
+
 
 def load_data(csv_path):
     df = pd.read_csv(csv_path)
@@ -46,6 +56,7 @@ def load_data(csv_path):
 
     return t[mask], tof[mask], duty[mask], time_col, tof_col, duty_col
 
+
 def smooth_series(x, window: int):
     if window < 3:
         return x
@@ -54,41 +65,59 @@ def smooth_series(x, window: int):
     sm = med.rolling(window=window, center=True, min_periods=max(1, window//3)).mean()
     return sm.values
 
+
 def plot(t, tof, duty, out_path, window=21, target=None, tol=None, show=True,
          time_label="Time [s]", tof_label="TOF", duty_label="Duty"):
-    # Figureを2段サブプロットに分割
-    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(14, 8), sharex=True)
+
+    # Figureを2段サブプロットに分割（横長）
+    # fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(20, 8), sharex=True)
+    fig, ax1 = plt.subplots(1, 1, figsize=(14, 5))
+
+
+    # tick文字
+    ax1.tick_params(axis="both", labelsize=TICK_FONTSIZE)
+    # ax2.tick_params(axis="both", labelsize=TICK_FONTSIZE)
 
     # --- TOF subplot ---
-    ax1.plot(t, tof, label="TOF (raw)")
+    ax1.plot(t, tof,color="k", label="curent [mm]")
     if window and window >= 3:
         sm = smooth_series(tof, window)
-        ax1.plot(t, sm, linestyle="--", label=f"TOF (smoothed, w={window})")
+        # ax1.plot(t, sm, linestyle="--", label=f"TOF (smoothed, w={window})")
+        ax1.axhline(1600,color="k" ,linestyle="--", label=f"target [mm]")
     if target is not None:
         ax1.axhline(target, linestyle=":", linewidth=1.5, label=f"Target = {target}")
         if tol is not None and tol > 0:
             ax1.fill_between(t, target - tol, target + tol, alpha=0.15, label=f"±{tol} band")
-    ax1.set_ylabel(tof_label)
-    ax1.set_title("TOF and DUTY over Time")
+
+    ax1.set_ylabel("Altisude [mm]", fontsize=LABEL_FONTSIZE)
     ax1.grid(True)
-    ax1.legend(loc="best")
+    ax1.legend(loc="best", fontsize=LEGEND_FONTSIZE)
 
     # --- DUTY subplot ---
-    ax2.plot(t, duty, label="DUTY (raw)")
-    duty_mean = float(np.nanmean(duty)) if duty.size > 0 else np.nan
-    if np.isfinite(duty_mean):
-        ax2.axhline(duty_mean, linestyle="--", label=f"DUTY mean = {duty_mean:.2f}")
-        print(f"[INFO] DUTY mean: {duty_mean:.6f}")  # コンソール出力
-    ax2.set_xlabel(time_label)
-    ax2.set_ylabel(duty_label)
-    ax2.grid(True)
-    ax2.legend(loc="best")
+    # ax2.plot(t, duty, label="curent")
+    # duty_mean = float(np.nanmean(duty)) if duty.size > 0 else np.nan
+    # if np.isfinite(duty_mean):
+    #     ax2.axhline(duty_mean, linestyle="--", label=f"avarage")
+    #     print(f"[INFO] DUTY mean: {duty_mean:.6f}")  # コンソール出力
 
-    plt.tight_layout()
+    # ax2.set_xlabel(time_label, fontsize=LABEL_FONTSIZE)
+    # ax2.set_ylabel("Alt duty", fontsize=LABEL_FONTSIZE)
+    # ax2.grid(True)
+    # ax2.legend(loc="best", fontsize=LEGEND_FONTSIZE)
+    ax1.set_xlabel("Time [s]", fontsize=LABEL_FONTSIZE)
+
+    # --- 方法B：図全体タイトルを最下部へ（キャプション風） ---
+    title_text = ""
+
+    # 下にタイトルを置くスペースを確保しつつ、tight_layout
+    fig.tight_layout(rect=[0, 0.06, 1, 1])
+    fig.text(0.5, 0.015, title_text, ha="center", va="bottom", fontsize=TITLE_FONTSIZE)
+
     plt.savefig(out_path, dpi=300)
     print(f"[INFO] Saved figure -> {out_path}")
     if show:
         plt.show()
+
 
 def main():
     p = argparse.ArgumentParser(description="Show TOF and DUTY in separate subplots from converted_output.csv")
@@ -117,6 +146,7 @@ def main():
     plot(t, tof, duty, args.out, window=args.window,
          target=args.target, tol=args.tol, show=(not args.no_show),
          time_label=time_label, tof_label=tof_label, duty_label=duty_label)
+
 
 if __name__ == "__main__":
     main()

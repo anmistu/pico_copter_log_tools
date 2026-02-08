@@ -3,14 +3,10 @@ import os
 
 # ヘッダーを必要に応じて変更してください
 HEADER = [
-    "time", "Xe0", "Xe1", "Xe2", "Xe3", "Xe4", "Xe5", "Xe6",
-    "Wp", "Wq", "Wr", "Ax", "Ay", "Az", "Mx", "My", "Mz",
-    "Pref", "Qref", "Rref", "Phi", "Theta", "Psi",
-    "Phi_ref", "Theta_ref", "Psi_ref",
-    "P_com", "Q_com", "R_com", "p_int", "q_int", "r_int",
-    "phi_int", "theta_int", "Pbias", "Qbias", "Rbias",
-    "T_ref", "Acc_norm" ,"preset_mode","out_duty","fr","fl","rr","rl","tof_status",
-    "g_alt_hold","g_tof_valid","g_alt_u_v","g_cmd_duty","g_preset_mode"
+    "time","tof_status",
+    "g_alt_hold","g_tof_valid","g_alt_u_v","g_cmd_duty","g_preset_mode","ina_vbus_raw",
+    "vbus_filt","vcomp","warm","crit","sag","roll_err","pitch_err","yaw_err","follow_on","follow_fresh",
+    "follow_depth_m","FOLLOW_DISTANCE_M","e_pos_follow","dx_px","ex_dx","rx_hz"
 ]
 
 def convert_log_to_csv(input_file, output_file, skip_lines=0, delete_after=False):
